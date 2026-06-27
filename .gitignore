@@ -1,0 +1,25 @@
+# Virtual environments
+backend/venv_back/
+frontend/venv_front/
+
+# OS/IDE files
+.DS_Store
+.vscode/
+.idea/
+
+# Local configuration
+backend/.env
+frontend/.env
+
+# Ignore instructions file
+instructions.md
+
+# Ignore all JPEGs/JPGs globally
+*.jpeg
+*.jpg
+
+# Allow JPEGs/JPGs in any "samples" directories
+!**/samples/*.jpeg
+!**/samples/*.jpg
+
+
