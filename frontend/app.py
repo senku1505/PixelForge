@@ -14,20 +14,71 @@ API_URL = "http://localhost:7860"
 
 st.set_page_config(
     layout="wide",
-    page_title="PixelForge - Cloud Architecture",
+    page_title="PixelForge",
     initial_sidebar_state="expanded"
 )
 
 # Custom CSS for better UI (carried over from your original)
 st.markdown("""
     <style>
-    .stButton>button { width: 100%; }
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap');
+    
+    html, body, [class*="css"]  {
+        font-family: 'Outfit', sans-serif;
+    }
+    
+    .stApp {
+        background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+        color: #f8fafc;
+    }
+    
+    .title-container {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    
+    .stButton>button {
+        width: 100%;
+        background: linear-gradient(90deg, #6366f1 0%, #4f46e5 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 0.6rem 1.2rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.2);
+    }
+    .stButton>button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.4);
+        background: linear-gradient(90deg, #4f46e5 0%, #4338ca 100%);
+    }
+    
     .stDownloadButton>button {
         width: 100%;
-        background-color: #4CAF50;
+        background: linear-gradient(90deg, #10b981 0%, #059669 100%);
         color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.2);
     }
-    .stTitle { text-align: center; }
+    .stDownloadButton>button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.4);
+        background: linear-gradient(90deg, #059669 0%, #047857 100%);
+    }
+    
+    div[data-testid="column"] {
+        background: rgba(30, 41, 59, 0.4);
+        padding: 1.5rem;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(12px);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        margin-bottom: 1rem;
+    }
     </style>
     """, unsafe_allow_html=True)
 
@@ -56,10 +107,10 @@ def downscale_for_preview(image, max_width=1080):
 # ==========================================
 # UI LAYOUT
 # ==========================================
-col1, col2, col3 = st.columns([1,2,1])
-with col2:
-    st.title("🎨 PixelForge")
-    st.write("Cloud-Powered Microservice Architecture")
+st.markdown('<div class="title-container">', unsafe_allow_html=True)
+st.title("🎨 PixelForge")
+st.write("PixelForge is a comprehensive image processing and enhancement toolkit. It provides advanced tools for noise reduction, colorization, background removal, watermark overlay, and more, all processed asynchronously via FastAPI cloud microservices.")
+st.markdown('</div>', unsafe_allow_html=True)
 
 with st.sidebar:
     st.header("📁 Upload Image")
@@ -86,6 +137,24 @@ with st.sidebar:
         download_format = st.selectbox("Download Format", ["PNG", "JPEG", "WebP"])
         if download_format == "JPEG":
             quality = st.slider("JPEG Quality", 1, 100, 85)
+            
+        if st.session_state.processed_image:
+            buf = io.BytesIO()
+            if download_format == "JPEG":
+                img_to_save = st.session_state.processed_image
+                if img_to_save.mode in ("RGBA", "LA", "P"):
+                    img_to_save = img_to_save.convert("RGB")
+                img_to_save.save(buf, format=download_format, quality=quality)
+            else:
+                st.session_state.processed_image.save(buf, format=download_format)
+            
+            st.download_button(
+                label=f"📥 Download as {download_format}",
+                data=buf.getvalue(),
+                file_name=f"pixelforge_processed.{download_format.lower()}",
+                mime=f"image/{download_format.lower()}",
+                use_container_width=True
+            )
             
         st.markdown("---")
         
@@ -259,24 +328,7 @@ if uploaded_file:
                 st.success("State saved! Select a new filter on the left.")
                 st.rerun()
             
-            # --- DOWNLOAD BUTTON ---
-            st.sidebar.markdown("---")
-            buf = io.BytesIO()
-            if download_format == "JPEG":
-                img_to_save = st.session_state.processed_image
-                if img_to_save.mode in ("RGBA", "LA", "P"):
-                    img_to_save = img_to_save.convert("RGB")
-                img_to_save.save(buf, format=download_format, quality=quality)
-            else:
-                st.session_state.processed_image.save(buf, format=download_format)
-            
-            st.sidebar.download_button(
-                label=f"📥 Download as {download_format}",
-                data=buf.getvalue(),
-                file_name=f"pixelforge_processed.{download_format.lower()}",
-                mime=f"image/{download_format.lower()}",
-                use_container_width=True
-            )
+
 
 else:
     # INFO SCREEN AT START

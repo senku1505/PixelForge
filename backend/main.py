@@ -44,7 +44,7 @@ async def lifespan(app: FastAPI):
     models['color_net'] = net
     models['color_pts'] = pts
 
-    print("✅ All Models Loaded.")
+    print("All Models Loaded.")
     yield
     models.clear()
 
