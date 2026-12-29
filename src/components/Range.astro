@@ -1,0 +1,18 @@
+---
+interface Props {
+  name: string;
+  label: string;
+  min: number;
+  max: number;
+  value: number;
+  step?: number;
+  unit?: string;
+}
+const { name, label, min, max, value, step = 1, unit = "" } = Astro.props;
+---
+
+<label class="field range">
+  <span>{label}</span>
+  <output data-for={name} data-unit={unit}>{value}{unit}</output>
+  <input type="range" name={name} min={min} max={max} step={step} value={value} />
+</label>

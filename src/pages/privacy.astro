@@ -1,0 +1,52 @@
+---
+import Page from "../layouts/Page.astro";
+---
+
+<Page
+  title="How PixelForge keeps your photos private"
+  description="PixelForge edits photos inside your browser. There is no upload, no account, no cookies and no tracking. Here is how to check that yourself."
+>
+  <article>
+    <h1>How PixelForge keeps your photos private</h1>
+    <p class="lead">Your photo is opened, edited and saved by your own browser. It is never sent to us or anyone else.</p>
+
+    <h2>What happens to a photo</h2>
+    <p>
+      When you open a photo, the browser reads it into the memory of this tab. Every tool, including Remove
+      background, Colorize and Copy text, runs on your device. When you close the tab, the photo and your edits are
+      gone. We cannot recover them, because we never had them.
+    </p>
+
+    <h2>What is downloaded</h2>
+    <p>
+      The page itself, and for three tools a model that does the work. These come from this website, not from another
+      company. They travel to you. Your photo does not travel back.
+    </p>
+
+    <h2>How to check</h2>
+    <ul class="bullets">
+      <li>Open a photo, disconnect from the internet, and keep editing.</li>
+      <li>
+        Open your browser’s developer tools, choose Network, and edit a photo. You will see files arriving, and none
+        being sent.
+      </li>
+      <li>
+        This site sends a content security policy that tells the browser to block connections to any other site.
+        This site only serves files. It has nothing that accepts one.
+      </li>
+      <li><a href="https://github.com/senku1505/img_toolkit_V1">Read the code</a>.</li>
+    </ul>
+
+    <h2>What we do not have</h2>
+    <p>
+      There are no accounts, cookies, analytics or ads. The company that hosts the site sees ordinary requests for its
+      pages, such as your IP address and browser, as every web host does.
+    </p>
+
+    <h2>What is in the file you download</h2>
+    <p>
+      The downloaded photo is a new file. Location, camera and date details from the original are not copied into it.
+    </p>
+    <p><a href="/">Edit a photo</a></p>
+  </article>
+</Page>

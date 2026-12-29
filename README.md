@@ -1,71 +1,65 @@
-# 🎨 PixelForge Cloud
+# PixelForge
 
-PixelForge Cloud is an image processing application designed around a **Cloud-Powered Microservice Architecture**. It decouples the user interface from resource-intensive machine learning algorithms, enabling fast, iterative image editing.
+A free photo editor that runs in your browser. Your photo is never uploaded.
 
----
+![The PixelForge editor with the background removed from a photo of a raccoon](docs/screenshot.png)
 
-## 🏗️ Architecture & How It Works
+- Twelve tools: remove background, colorize, adjust, denoise and enlarge, rotate and resize, color effects,
+  filters, line drawing, vignette, watermark, frame, and copy text
+- Edits can be changed, undone or removed at any time. The original is never altered
+- Downloads are made from the full-size photo, not the preview
+- No server, account, cookies or tracking
 
-PixelForge uses a decoupled microservices design:
+## Run it
 
-1. **Frontend Client (Streamlit)**: A lightweight user interface that accepts user image uploads and renders real-time filter adjustments. It performs no processing locally. Instead, it issues HTTP requests to the backend API and polls for updates.
-2. **Backend API Gateway (FastAPI)**: Handles client requests, performs cryptographic deduplication, manages pipeline workflows, and delegates resource-intensive ML tasks to a background thread pool executor.
-3. **Cache Storage (Redis)**: Acts as the state coordinator. The backend caches original images, intermediate steps, and task processing states in Redis, allowing sequential filter chaining ("Keep Editing") without sending massive images back and forth between client and server.
+Node 22.12 or newer.
 
-```mermaid
-graph TD
-    User([User]) -->|Uploads Image / Adjusts Sliders| Streamlit[Streamlit UI - Port 8502]
-    Streamlit -->|1. HTTP POST: Task Request| FastAPI[FastAPI Backend - Port 7860]
-    FastAPI -->|2. Cryptographic Dedup Check| Redis[(Redis Cache)]
-    FastAPI -->|3. Dispatch to Worker| WorkerPool[Thread Worker Pool]
-    WorkerPool -->|4. Run ML Models & OpenCV| ML[Rembg / EasyOCR / Caffe DNN]
-    ML -->|5. Store Output Image| Redis
-    Streamlit -->|6. Polling status| FastAPI
-    FastAPI -->|7. Return Base64 Output| Streamlit
+```sh
+npm install
+npm run dev
 ```
 
----
+| Command | Does |
+|---|---|
+| `npm run build` | Builds the site into `dist/` |
+| `npm run check` | Type checks everything |
+| `npm test` | Tests the image code |
+| `npm run e2e` | Tests the built site in Chromium, with the headers from `vercel.json` |
 
-## 🛠️ Tech Stack
+## Deploy to Vercel
 
-- **Frontend**: Streamlit, Pillow, Requests
-- **Backend API**: FastAPI, Uvicorn, Python-Multipart
-- **ML & Processing**: OpenCV, PyTorch, ONNX Runtime, EasyOCR, Rembg (U2-Net), PIL ImageEnhance
-- **Caching & State**: Redis, Cryptographic Hashing (`hashlib`)
-- **Containerization**: Docker
+Import the repository at [vercel.com/new](https://vercel.com/new). `vercel.json` has every setting it needs.
+Canonical links and the sitemap use the project's production domain. Set `SITE_URL` to override it.
 
----
+## How it works
 
-## 🌟 Key Features
+`src/scripts/editor.ts` keeps one object with every setting. `src/engine/worker.ts` applies those settings to the
+original, always in the same order, in a background thread:
 
-Every single enhancement tool has been fully implemented in the backend and runs seamlessly with real-time feedback:
+> colorize, remove background, rotate and resize, denoise and enlarge, adjust, color effects, filters,
+> line drawing, vignette, watermark, frame
 
-1. **Basic Enhancement**: Adjust image Brightness, Contrast, Saturation, and Sharpness.
-2. **Colorize**: Convert black-and-white images into vivid colors using Caffe deep learning model.
-3. **Pixel Enhancement**: Reduce image noise and upscale resolutions dynamically.
-4. **Background Removal**: Extract subjects from backgrounds cleanly using `rembg` (U2-Net).
-5. **Color Effects**: Apply Sepia, Negative, Grayscale, or high-contrast Black & White filters.
-6. **Edge Detection**: Extract structural contours using customizable Canny thresholding.
-7. **Watermark**: Overlay custom text with opacity, font sizing, and multiple positioning options.
-8. **Text OCR**: Scan and extract text from images in multiple languages using `EasyOCR`.
-9. **Rotate & Resize**: Rotate by custom angles and scale by width, height, or both.
-10. **Vignette Effect**: Apply natural lighting vignettes with customized colors and intensity.
-11. **Frame**: Add Solid, Double-layered, or Shadow-styled frames to your borders.
-12. **Filters**: Instantly apply Gaussian Blur, Contour outlines, Emboss styling, Edge Enhancing, Smoothing, and Sharpening.
+The preview does this on a copy at most 1600 px wide. The download does it again on the full photo, with filter
+sizes scaled to match.
 
----
+| Tool | Runs on | First-use download |
+|---|---|---|
+| Remove background | U²-Net with ONNX Runtime Web | 44 MB, or 5 MB for Quick |
+| Colorize | [Colorful Image Colorization](https://github.com/richzhang/colorization) with ONNX Runtime Web | 32 MB |
+| Copy text | Tesseract | About 5 MB for English |
+| Everything else | Plain TypeScript and canvas | None |
 
-## ⚡ Quick Start
+The first two also need a 15 MB engine once, about 4 MB compressed. `scripts/convert_models.py` shows how the large models
+were made.
 
-### Prerequisites
-Ensure you have **Python 3.9+** and a running **Redis server** or Redis credentials (defined in the `backend/.env` file).
+The privacy claim is enforced as well as stated. The content security policy in `vercel.json` stops the page from
+connecting to any other site, and the tests fail if anything but a plain `GET` to this site is sent.
 
-### How to Run:
-You can boot both the frontend and backend microservices together using a single script:
+## Limits
 
-1. Open your terminal in the project directory.
-2. Run the start script:
-   ```bash
-   ./start_dev.sh
-   ```
-3. Open your browser and navigate to the printed Streamlit URL (usually `http://localhost:8502`).
+- Results are at most 50 megapixels, or 16.7 on iPhone and iPad
+- No layers, brushes or cropping by hand
+- Colorize guesses colors. Enlarge does not invent detail
+- HEIC photos open only in browsers that support them, such as Safari
+
+Third-party licenses are in [public/licenses.txt](public/licenses.txt).

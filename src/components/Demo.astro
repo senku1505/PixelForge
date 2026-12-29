@@ -1,0 +1,37 @@
+---
+interface Demo {
+  name: string;
+  before: string;
+  after: string;
+  alt: string;
+}
+interface Props {
+  demos: [Demo, ...Demo[]];
+}
+const { demos } = Astro.props;
+const [first] = demos;
+---
+
+<figure class="demo">
+  <div class="compare" style="--at:50%">
+    <img class="after" src={`/samples/${first.after}`} alt={first.alt} width="1024" height="768" fetchpriority="high" />
+    <img class="before" src={`/samples/${first.before}`} alt="" width="1024" height="768" fetchpriority="high" />
+    <input type="range" min="0" max="100" value="50" step="0.5" aria-label="Show more of the original photo" />
+    <span class="handle" aria-hidden="true"></span>
+  </div>
+  {
+    demos.length > 1 && (
+      <figcaption class="choices" role="group" aria-label="Example edit">
+        {demos.map(({ name, before, after, alt }, i) => (
+          <button type="button" aria-pressed={i === 0 ? "true" : "false"} data-before={before} data-after={after} data-alt={alt}>
+            {name}
+          </button>
+        ))}
+      </figcaption>
+    )
+  }
+</figure>
+
+<script>
+  import "../scripts/demo";
+</script>

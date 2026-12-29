@@ -1,25 +1,14 @@
-# Virtual environments
-backend/venv_back/
-frontend/venv_front/
-
-# OS/IDE files
+node_modules/
+dist/
+.astro/
+.vercel/
+.env
+.env.*
+test-results/
+playwright-report/
+# Copied from node_modules by scripts/copy-ocr.mjs
+public/ocr/
 .DS_Store
 .vscode/
 .idea/
-
-# Local configuration
-backend/.env
-frontend/.env
-
-# Ignore instructions file
-instructions.md
-
-# Ignore all JPEGs/JPGs globally
-*.jpeg
-*.jpg
-
-# Allow JPEGs/JPGs in any "samples" directories
-!**/samples/*.jpeg
-!**/samples/*.jpg
-
-
+__pycache__/

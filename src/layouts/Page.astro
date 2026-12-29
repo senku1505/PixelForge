@@ -1,0 +1,64 @@
+---
+import "@fontsource-variable/archivo/wdth.css";
+import font from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
+import "../styles.css";
+
+interface Props {
+  title: string;
+  description: string;
+  schema?: Record<string, unknown>[];
+  noindex?: boolean;
+}
+const { title, description, schema = [], noindex = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/").replace(/(.)\/$/, "$1");
+const url = new URL(path, Astro.site).href;
+const image = new URL("/og.png", Astro.site).href;
+const graph = JSON.stringify({ "@context": "https://schema.org", "@graph": schema }).replaceAll("<", "\\u003c");
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PixelForge" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="PixelForge: edit your photo without uploading it" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e3e3e3" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2b2b2b" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    {schema.length > 0 && <script is:inline type="application/ld+json" set:html={graph} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <a class="name" href="/">
+        <img src="/favicon.svg" width="28" height="28" alt="" />
+        PixelForge
+      </a>
+      <nav aria-label="Main">
+        <a href="/#tools">Tools</a>
+        <a href="/privacy" aria-current={path === "/privacy" ? "page" : undefined}>Privacy</a>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer>
+      <p>
+        PixelForge is free, with no ads, cookies or tracking. <a href="https://github.com/senku1505/img_toolkit_V1">Code
+        on GitHub</a>. <a href="/licenses.txt">Licenses</a>.
+      </p>
+    </footer>
+  </body>
+</html>
