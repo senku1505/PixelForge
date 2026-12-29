@@ -207,6 +207,15 @@ test("a failed model download says so, and trying again works", async ({ page })
   problems.length = 0; // The blocked request is logged by the browser.
 });
 
+test("the editor recovers when its background script fails to load once", async ({ page }) => {
+  let blocked = 0;
+  await page.route("**/worker-*.js", (route) => (blocked++ ? route.continue() : route.abort()));
+  await page.goto("/", { waitUntil: "networkidle" });
+  expect(blocked).toBe(1);
+  await openPhoto(page);
+  problems.length = 0; // The blocked request is logged by the browser.
+});
+
 test("@phone the editor works on a phone", async ({ page }) => {
   await page.goto("/");
   await page.click("[data-sample]");
