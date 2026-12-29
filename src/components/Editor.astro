@@ -29,8 +29,11 @@ const { tool: first } = Astro.props;
       </label>
       <label class="quality" hidden>
         Quality
-        <input type="range" name="quality" min="10" max="100" value="90" />
-        <output>90</output>
+        <select name="quality">
+          <option value="50">Low</option>
+          <option value="80">Fine</option>
+          <option value="95" selected>High</option>
+        </select>
       </label>
       <button class="primary">Download</button>
     </form>

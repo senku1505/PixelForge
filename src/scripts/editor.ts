@@ -361,11 +361,10 @@ find("copy").addEventListener("click", async () => {
 /* Saving */
 
 const type = saveForm.elements.namedItem("type") as HTMLSelectElement;
-const quality = saveForm.elements.namedItem("quality") as HTMLInputElement;
+const quality = saveForm.elements.namedItem("quality") as HTMLSelectElement;
 type.addEventListener("change", () => {
   saveForm.querySelector<HTMLElement>(".quality")!.hidden = type.value === "image/png";
 });
-quality.addEventListener("input", () => (saveForm.querySelector("output")!.value = quality.value));
 
 let saved: Settings | undefined;
 saveForm.addEventListener("submit", (event) => {
@@ -376,7 +375,7 @@ saveForm.addEventListener("submit", (event) => {
     const { file, size } = await ask("save", {
       settings,
       type: type.value as FileType,
-      quality: quality.valueAsNumber,
+      quality: Number(quality.value),
     });
     // Browsers that cannot write a format hand back a PNG instead.
     const extension = file.type.replace("image/", "").replace("jpeg", "jpg");

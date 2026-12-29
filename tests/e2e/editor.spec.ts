@@ -114,6 +114,24 @@ test("each file type downloads with the right name and contents", async ({ page 
   }
 });
 
+test("lower quality makes a smaller file, and PNG has no quality to choose", async ({ page }) => {
+  await page.goto("/");
+  await openPhoto(page);
+  const quality = page.locator("#save [name=quality]");
+  await expect(quality).toBeHidden();
+  for (const type of ["image/jpeg", "image/webp"]) {
+    await page.selectOption("#save [name=type]", type);
+    await expect(quality).toBeVisible();
+    const sizes: number[] = [];
+    for (const label of ["Low", "Fine", "High"]) {
+      await quality.selectOption({ label });
+      sizes.push((await save(page, type)).bytes.length);
+    }
+    expect(sizes[0]).toBeLessThan(sizes[1]!);
+    expect(sizes[1]).toBeLessThan(sizes[2]!);
+  }
+});
+
 test("sideways photos are turned upright and location data is dropped", async ({ page }) => {
   // Add an Exif block to a JPEG: orientation 6 (turn right), and a marker standing in for private details.
   const jpeg = readFileSync(file("public/samples/raccoon.jpg"));
