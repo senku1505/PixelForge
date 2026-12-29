@@ -28,7 +28,8 @@ npm run dev
 
 ## Deploy to Vercel
 
-Import the repository at [vercel.com/new](https://vercel.com/new). `vercel.json` has every setting it needs.
+The site is live at [pixelforgeapp.vercel.app](https://pixelforgeapp.vercel.app) and deploys when `main` changes. To run your
+own copy, import the repository at [vercel.com/new](https://vercel.com/new). `vercel.json` has every setting it needs.
 Canonical links and the sitemap use the project's production domain. Set `SITE_URL` to override it.
 
 ## How it works
