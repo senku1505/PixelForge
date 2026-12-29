@@ -1,0 +1,48 @@
+Third-party software and photos used by PixelForge
+
+U2-Net (background removal models, the larger one stored here with 8-bit weights)
+Copyright Xuebin Qin and others. Apache License 2.0
+https://github.com/xuebinqin/U-2-Net  https://www.apache.org/licenses/LICENSE-2.0
+
+Tesseract, tesseract.js and Tesseract language data
+Apache License 2.0
+https://github.com/naptha/tesseract.js  https://www.apache.org/licenses/LICENSE-2.0
+
+ONNX Runtime Web
+Copyright (c) Microsoft Corporation. MIT License
+https://github.com/microsoft/onnxruntime
+
+Archivo typeface
+Copyright The Archivo Project Authors. SIL Open Font License 1.1
+https://github.com/Omnibus-Type/Archivo
+
+Sample photos
+Raccoon by Judy Weggelaar, public domain, from SciPy.
+Cat (Chelsea) by Stefan van der Walt, CC0, from scikit-image.
+
+Colorful Image Colorization (colorizing model, stored here with 8-bit weights)
+https://github.com/richzhang/colorization
+
+Copyright (c) 2016, Richard Zhang, Phillip Isola, Alexei A. Efros
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

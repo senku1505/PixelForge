@@ -1,0 +1,148 @@
+---
+import Demo from "../components/Demo.astro";
+import Editor from "../components/Editor.astro";
+import Start from "../components/Start.astro";
+import Page from "../layouts/Page.astro";
+import { inkOn, tools } from "../tools";
+
+const description =
+  "A free photo editor that runs in your browser. Remove backgrounds, colorize old photos, resize, watermark and more. Your photos are never uploaded.";
+
+const questions = [
+  [
+    "Is PixelForge really free?",
+    "Yes. There is no paid plan, account or added watermark. The editing happens on your device, so your photos cost us nothing to process.",
+  ],
+  [
+    "Are my photos uploaded or stored?",
+    "No. Your photo is opened in the browser’s memory and stays there. Close the tab and it is gone, so download your result first.",
+  ],
+  [
+    "Does the download lose quality?",
+    "No. The preview is smaller to keep it quick, but your edits are made again on the full-size original when you download. Results above 50 megapixels are made smaller. On an iPhone or iPad the limit is about 16.",
+  ],
+  [
+    "Which photos can I open?",
+    "JPEG, PNG, WebP and anything else your browser can show. HEIC photos from an iPhone open in Safari but not in most other browsers. Animated GIFs open as a still picture.",
+  ],
+  [
+    "Does it remove location data?",
+    "Yes. The file you download is new and does not carry over the location, camera or date details in the original.",
+  ],
+] as const;
+
+const schema = [
+  {
+    "@type": "WebApplication",
+    name: "PixelForge",
+    url: new URL("/", Astro.site).href,
+    description,
+    applicationCategory: "MultimediaApplication",
+    operatingSystem: "Any",
+    browserRequirements: "Requires JavaScript and WebAssembly",
+    isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    featureList: tools.map(({ name }) => name),
+  },
+  {
+    "@type": "FAQPage",
+    mainEntity: questions.map(([name, text]) => ({
+      "@type": "Question",
+      name,
+      acceptedAnswer: { "@type": "Answer", text },
+    })),
+  },
+];
+---
+
+<Page title="PixelForge: free photo editor with no upload" description={description} schema={schema}>
+  <section class="hero landing">
+    <div>
+      <h1>Edit your photo without uploading it</h1>
+      <p class="lead">
+        PixelForge is a free photo editor that runs inside your browser. Remove a background, colorize an old
+        picture, or fix the light. The photo never leaves your device.
+      </p>
+      <Start />
+    </div>
+    <Demo
+      demos={[
+        { name: "Remove background", before: "raccoon.webp", after: "remove-background.webp", alt: "A raccoon cut out on a plain yellow background" },
+        { name: "Adjust", before: "raccoon.webp", after: "adjust-photo.webp", alt: "A raccoon photo with stronger light and color" },
+        { name: "Color effects", before: "raccoon.webp", after: "photo-effects.webp", alt: "A raccoon photo in sepia" },
+      ]}
+    />
+  </section>
+
+  <Editor tool="adjust" />
+
+  <section class="landing" id="tools" aria-labelledby="tools-title">
+    <h2 id="tools-title">Twelve tools, one photo</h2>
+    <p>Combine as many as you like. You can go back and change any of them until you download.</p>
+    <ul class="chart">
+      {
+        tools.map(({ slug, name, summary, patch }) => (
+          <li>
+            <a href={`/${slug}`} style={`background:${patch};color:${inkOn(patch)}`}>
+              <strong>{name}</strong>
+              <span>{summary}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="landing split" aria-labelledby="private-title">
+    <div>
+      <h2 id="private-title">Your photo stays in this browser</h2>
+      <p>
+        Most online editors send your photo to a server, edit it there and send it back. PixelForge sends the
+        editor to you instead. There is no server that could receive your photo.
+      </p>
+      <p><a href="/privacy">How the privacy works</a></p>
+    </div>
+    <div>
+      <h3>Check it yourself</h3>
+      <ol>
+        <li>Open a photo here.</li>
+        <li>Turn off your Wi-Fi or mobile data.</li>
+        <li>Adjust, filter, frame and download it. Everything still works.</li>
+      </ol>
+      <p class="note">
+        Remove background, Colorize and Copy text download a model the first time you use them. Use each one once
+        before you go offline.
+      </p>
+    </div>
+  </section>
+
+  <section class="landing" aria-labelledby="versus-title">
+    <h2 id="versus-title">How it compares</h2>
+    <div class="scroll" tabindex="0" role="region" aria-labelledby="versus-title">
+      <table>
+        <thead>
+          <tr><td></td><th scope="col">PixelForge</th><th scope="col">Editors that use a server</th><th scope="col">Desktop apps</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Where your photo goes</th><td>Nowhere</td><td>To the company’s server</td><td>Usually nowhere</td></tr>
+          <tr><th scope="row">Waiting for an upload</th><td>Never</td><td>For every photo</td><td>Never</td></tr>
+          <tr><th scope="row">Setup</th><td>Open the page</td><td>Open the page, often sign up</td><td>Install it first</td></tr>
+          <tr><th scope="row">If the connection drops</th><td>Keep editing</td><td>Editing stops</td><td>Keep editing</td></tr>
+          <tr><th scope="row">Watermark on the result</th><td>Only if you add one</td><td>Often on free plans</td><td>Rarely</td></tr>
+          <tr><th scope="row">Layers and brushes</th><td>No</td><td>Often</td><td>Usually</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>If you need to paint, retouch by hand or work in layers, a desktop app is the better choice.</p>
+  </section>
+
+  <section class="landing" aria-labelledby="faq-title">
+    <h2 id="faq-title">Questions</h2>
+    {questions.map(([question, answer]) => (
+      <details>
+        <summary>{question}</summary>
+        <p>{answer}</p>
+      </details>
+    ))}
+  </section>
+</Page>

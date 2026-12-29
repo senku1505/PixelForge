@@ -1,0 +1,259 @@
+---
+import { defaults } from "../engine/types";
+import { tools, type ToolId } from "../tools";
+import Choices from "./Choices.astro";
+import Range from "./Range.astro";
+
+interface Props {
+  tool: ToolId;
+}
+const { tool: first } = Astro.props;
+---
+
+<section id="editor" class="editor" aria-label="Photo editor" data-first={first} hidden>
+  <div class="bar">
+    <div class="group">
+      <button type="button" data-open>New photo</button>
+      <button type="button" id="undo" disabled>Undo</button>
+      <button type="button" id="redo" disabled>Redo</button>
+    </div>
+    <p id="size" class="note"></p>
+    <form id="save" class="group">
+      <label>
+        <span class="hidden">File type</span>
+        <select name="type">
+          <option value="image/png">PNG</option>
+          <option value="image/jpeg">JPEG</option>
+          <option value="image/webp">WebP</option>
+        </select>
+      </label>
+      <label class="quality" hidden>
+        Quality
+        <input type="range" name="quality" min="10" max="100" value="90" />
+        <output>90</output>
+      </label>
+      <button class="primary">Download</button>
+    </form>
+  </div>
+
+  <nav class="tools" aria-label="Tools">
+    <ul>
+      {
+        tools.map(({ id, name, patch }) => (
+          <li>
+            <button type="button" data-tool={id} aria-pressed={id === first ? "true" : "false"}>
+              <span class="patch" style={`background:${patch}`} />
+              {name}
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <div class="stage">
+    <div class="compare" id="stage" style="--at:0%">
+      <canvas id="after" class="after" role="img" aria-label="Edited photo"></canvas>
+      <canvas id="before" class="before" aria-hidden="true"></canvas>
+      <input type="range" min="0" max="100" value="0" step="0.5" aria-label="Show the original photo" />
+      <span class="handle" aria-hidden="true"></span>
+    </div>
+    <p class="note" id="hint">Drag the line across the photo to compare it with the original.</p>
+  </div>
+
+  <div class="panel">
+    <div class="status">
+      <p id="status" role="status"></p>
+      <progress id="progress" max="1" aria-label="Download progress" hidden></progress>
+    </div>
+
+    <form data-panel="cutout">
+      <h2>Remove background</h2>
+      <Choices
+        name="quality"
+        label="Quality"
+        options={[
+          ["cutout-best", "Best, 44 MB once"],
+          ["cutout-quick", "Quick, 5 MB once"],
+        ]}
+      />
+      <button type="button" class="primary" data-run="cutout">Remove background</button>
+      <Choices
+        name="cutout.background"
+        label="New background"
+        options={[
+          ["transparent", "Transparent"],
+          ["color", "Color"],
+        ]}
+      />
+      <label class="field">Background color <input type="color" name="cutout.color" value={defaults.cutout.color} /></label>
+    </form>
+
+    <form data-panel="colorize">
+      <h2>Colorize</h2>
+      <p class="note">Downloads a 32 MB model the first time.</p>
+      <button type="button" class="primary" data-run="colorize">Colorize</button>
+      <Range name="colorize.strength" label="Color strength" min={0} max={150} value={100} unit="%" />
+    </form>
+
+    <form data-panel="adjust">
+      <h2>Adjust</h2>
+      <Range name="adjust.brightness" label="Brightness" min={-100} max={100} value={0} />
+      <Range name="adjust.contrast" label="Contrast" min={-100} max={100} value={0} />
+      <Range name="adjust.saturation" label="Saturation" min={-100} max={100} value={0} />
+      <Range name="adjust.sharpness" label="Sharpness" min={-100} max={100} value={0} />
+    </form>
+
+    <form data-panel="enhance">
+      <h2>Denoise and enlarge</h2>
+      <Range name="enhance.denoise" label="Denoise" min={0} max={20} value={0} />
+      <Range name="enhance.upscale" label="Enlarge" min={1} max={4} step={0.5} value={1} unit="×" />
+    </form>
+
+    <form data-panel="transform">
+      <h2>Rotate and resize</h2>
+      <div class="group">
+        <button type="button" data-turn="-90">Turn left</button>
+        <button type="button" data-turn="90">Turn right</button>
+      </div>
+      <Range name="transform.angle" label="Angle" min={-180} max={180} value={0} unit="°" />
+      <label class="field check"><input type="checkbox" name="transform.flip" /> Flip left to right</label>
+      <Choices
+        name="transform.corners"
+        label="Corners"
+        options={[
+          ["crop", "Trim the gaps"],
+          ["keep", "Keep the whole photo"],
+        ]}
+      />
+      <div class="pair">
+        <label class="field">Width, px <input type="number" name="transform.width" min="1" max="12000" inputmode="numeric" placeholder="Auto" /></label>
+        <label class="field">Height, px <input type="number" name="transform.height" min="1" max="12000" inputmode="numeric" placeholder="Auto" /></label>
+      </div>
+      <p class="note">Leave one side empty to keep the proportions.</p>
+    </form>
+
+    <form data-panel="effect">
+      <h2>Color effects</h2>
+      <Choices
+        name="effect.name"
+        label="Effect"
+        options={[
+          ["none", "None"],
+          ["grayscale", "Grayscale"],
+          ["sepia", "Sepia"],
+          ["negative", "Negative"],
+          ["threshold", "Black and white"],
+        ]}
+      />
+    </form>
+
+    <form data-panel="filter">
+      <h2>Filters</h2>
+      <Choices
+        name="filter.name"
+        label="Filter"
+        options={[
+          ["none", "None"],
+          ["blur", "Blur"],
+          ["smooth", "Smooth"],
+          ["sharpen", "Sharpen"],
+          ["edges", "Edge boost"],
+          ["emboss", "Emboss"],
+          ["contour", "Contour"],
+        ]}
+      />
+      <Range name="filter.strength" label="Strength" min={1} max={10} value={5} />
+      <p class="note">Strength applies to Blur, Smooth, Sharpen and Edge boost.</p>
+    </form>
+
+    <form data-panel="outline">
+      <h2>Line drawing</h2>
+      <Choices
+        name="outline.style"
+        label="Lines"
+        options={[
+          ["none", "Off"],
+          ["light", "Black on white"],
+          ["dark", "White on black"],
+        ]}
+      />
+      <Range name="outline.detail" label="Detail" min={0} max={100} value={50} />
+    </form>
+
+    <form data-panel="vignette">
+      <h2>Vignette</h2>
+      <Range name="vignette.intensity" label="Strength" min={0} max={100} value={0} />
+      <label class="field">Color <input type="color" name="vignette.color" value={defaults.vignette.color} /></label>
+    </form>
+
+    <form data-panel="watermark">
+      <h2>Watermark</h2>
+      <label class="field">Text <input type="text" name="watermark.text" maxlength="80" placeholder="© Your name" autocomplete="off" /></label>
+      <Range name="watermark.size" label="Size" min={1} max={20} value={6} />
+      <Range name="watermark.opacity" label="Opacity" min={10} max={100} value={60} unit="%" />
+      <label class="field">
+        Position
+        <select name="watermark.position">
+          <option value="bottom-right">Bottom right</option>
+          <option value="bottom-left">Bottom left</option>
+          <option value="top-right">Top right</option>
+          <option value="top-left">Top left</option>
+          <option value="center">Center</option>
+        </select>
+      </label>
+      <label class="field">Color <input type="color" name="watermark.color" value={defaults.watermark.color} /></label>
+    </form>
+
+    <form data-panel="frame">
+      <h2>Frame</h2>
+      <Range name="frame.width" label="Width" min={0} max={20} value={0} unit="%" />
+      <Choices
+        name="frame.style"
+        label="Style"
+        options={[
+          ["solid", "Solid"],
+          ["double", "Double line"],
+          ["shadow", "Shadow"],
+        ]}
+      />
+      <label class="field">Color <input type="color" name="frame.color" value={defaults.frame.color} /></label>
+    </form>
+
+    <form data-panel="text">
+      <h2>Copy text</h2>
+      <fieldset class="field">
+        <legend>Languages in the photo</legend>
+        <div class="choices">
+          {
+            [
+              ["eng", "English"],
+              ["fra", "French"],
+              ["spa", "Spanish"],
+              ["deu", "German"],
+            ].map(([code, name]) => (
+              <label>
+                <input type="checkbox" name="language" value={code} checked={code === "eng"} />
+                <span>{name}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+      <button type="button" class="primary" data-run="text">Read text</button>
+      <div id="found" hidden>
+        <label class="field">Text found <textarea id="words" rows="8"></textarea></label>
+        <button type="button" id="copy">Copy text</button>
+      </div>
+    </form>
+
+    <section class="applied" aria-labelledby="applied-title" hidden>
+      <h2 id="applied-title">Applied edits</h2>
+      <ul id="applied"></ul>
+    </section>
+  </div>
+</section>
+
+<script>
+  import "../scripts/editor";
+</script>

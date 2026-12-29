@@ -1,0 +1,19 @@
+---
+/** The controls that open a photo. Every page with an editor has one. */
+interface Props {
+  sample?: string | undefined;
+}
+const { sample = "raccoon.jpg" } = Astro.props;
+---
+
+<div class="start">
+  <div class="group">
+    <button type="button" class="primary big" data-open>Choose a photo</button>
+    <button type="button" class="big" data-sample={`/samples/${sample}`}>Try a sample</button>
+  </div>
+  <p class="note">Or drop a photo anywhere on the page, or paste one.</p>
+  <p id="landing-status" class="status" role="status"></p>
+  <input type="file" id="picker" accept="image/*" hidden />
+  <noscript><p>PixelForge edits photos with JavaScript on your device. Turn JavaScript on to use it.</p></noscript>
+</div>
+<p class="drop" aria-hidden="true">Drop the photo to open it</p>
